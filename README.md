@@ -6,6 +6,9 @@ Nama anggota (NIM dan nama lengkap).
 =
 ======
 
+- Gusti Dwi Pangestu (103022500098)
+- Muhammad Hafizh Ala'uddin Dzaky(103022500119)
+- Wahyu Setyo Prabowo(103022500018)
 
 ======
 
