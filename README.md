@@ -1,7 +1,6 @@
-# Menyederhanakan-rasio-kapasitas-pengiriman-antar-rute-berdasarkan-data-pada-Amazon-Delivery-Dataset.
-
 Judul (berisi masalah dan algoritma yang dipilih)
 =
+# (FPB / GCD (Algoritma Euclidean) Menyederhanakan rasio kapasitas pengiriman antar rute berdasarkan data pada Amazon Delivery Dataset.
 Nama anggota (NIM dan nama lengkap).
 =
 ======
