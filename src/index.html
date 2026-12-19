@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPB - Algoritma Euclidean</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1f2937;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 35px auto;
+        }
+
+        header {
+            background: #173b5e;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #173b5e;
+            margin-top: 0;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #1769aa;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+            margin-right: 7px;
+        }
+
+        button:hover {
+            background: #105487;
+        }
+
+        .secondary {
+            background: #475569;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .result {
+            background: #f1f6fb;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .result small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .result strong {
+            font-size: 22px;
+            color: #173b5e;
+        }
+
+        .steps {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            border: 1px solid #e2e8f0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 330px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+
+        .info {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .input-grid,
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>FPB / GCD - Algoritma Euclidean</h1>
+        <p>Menyederhanakan Rasio Kapasitas Pengiriman Antar Rute</p>
+    </header>
+
+    <!-- INPUT DATA -->
+    <div class="card">
+        <h2>1. Input Kapasitas Pengiriman</h2>
+
+        <div class="input-grid">
+
+            <div>
+                <label for="routeA">
+                    Kapasitas Rute A (paket)
+                </label>
+                <input type="number" id="routeA"
+                       min="1" step="1" value="120">
+            </div>
+
+            <div>
+                <label for="routeB">
+                    Kapasitas Rute B (paket)
+                </label>
+                <input type="number" id="routeB"
+                       min="1" step="1" value="180">
+            </div>
+
+        </div>
+
+        <button onclick="calculate()">
+            Hitung FPB dan Rasio
+        </button>
+
+        <div class="error" id="error"></div>
+    </div>
+
+
+    <!-- HASIL PERHITUNGAN -->
+    <div class="card">
+
+        <h2>2. Hasil Perhitungan</h2>
+
+        <div class="result-grid">
+
+            <div class="result">
+                <small>FPB Iteratif</small>
+                <strong id="gcdIter">-</strong>
+            </div>
+
+            <div class="result">
+                <small>FPB Rekursif</small>
+                <strong id="gcdRec">-</strong>
+            </div>
+
+            <div class="result">
+                <small>Rasio Sederhana</small>
+                <strong id="ratio">-</strong>
+            </div>
+
+        </div>
+
+        <h3>Langkah Algoritma Iteratif</h3>
+
+        <div class="steps" id="steps">
+            Masukkan kapasitas pengiriman.
+        </div>
+
+    </div>
+
+
+    <!-- BENCHMARK -->
+    <div class="card">
+
+        <h2>3. Perbandingan Running Time</h2>
+
+        <p class="info">
+            Pengujian menggunakan pasangan bilangan uji.
+            Untuk laporan final, gunakan data asli dari
+            Amazon Delivery Dataset.
+        </p>
+
+        <button onclick="runBenchmark()">
+            Jalankan Benchmark
+        </button>
+
+        <button class="secondary" onclick="clearChart()">
+            Hapus Grafik
+        </button>
+
+        <p id="status" class="info"></p>
+
+        <canvas id="chart" width="950" height="330">
+        </canvas>
+
+    </div>
+
+
+    <!-- KESIMPULAN -->
+    <div class="card">
+
+        <h2>4. Analisis Kompleksitas</h2>
+
+        <p>
+            <b>Euclidean Iteratif:</b>
+            O(log(min(a,b)))
+        </p>
+
+        <p>
+            <b>Euclidean Rekursif:</b>
+            O(log(min(a,b)))
+        </p>
+
+        <p>
+            Kedua algoritma memiliki kompleksitas waktu
+            asimtotik yang sama.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+
+function gcdIterative(a, b) {
+
+    while (b !== 0) {
+
+        let remainder = a % b;
+
+        a = b;
+        b = remainder;
+
+    }
+
+    return a;
+}
+
+
+
+function gcdRecursive(a, b) {
+
+    if (b === 0) {
+        return a;
+    }
+
+    return gcdRecursive(b, a % b);
+
+}
+
+
+function getInputs() {
+
+    let a = Number(
+        document.getElementById("routeA").value
+    );
+
+    let b = Number(
+        document.getElementById("routeB").value
+    );
+
+    if (
+        !Number.isSafeInteger(a) ||
+        !Number.isSafeInteger(b) ||
+        a <= 0 ||
+        b <= 0
+    ) {
+        throw new Error(
+            "Masukkan bilangan bulat positif yang valid."
+        );
+    }
+
+    return [a, b];
+
+}
+
+
+function iterativeTrace(a, b) {
+
+    let lines = [];
+    let step = 1;
+
+    while (b !== 0) {
+
+        let remainder = a % b;
+
+        lines.push(
+            `Langkah ${step}: ${a} = (${Math.floor(a / b)} x ${b}) + ${remainder}`
+        );
+
+        a = b;
+        b = remainder;
+
+        step++;
+
+    }
+
+    lines.push(`FPB = ${a}`);
+
+    return lines.join("\n");
+
+}
+
+
+
+function calculate() {
+
+    let error = document.getElementById("error");
+
+    error.textContent = "";
+
+    try {
+
+        let [a, b] = getInputs();
+
+        let iter = gcdIterative(a, b);
+
+        let rec = gcdRecursive(a, b);
+
+        document.getElementById("gcdIter").textContent = iter;
+
+        document.getElementById("gcdRec").textContent = rec;
+
+        document.getElementById("ratio").textContent =
+            `${a / iter} : ${b / iter}`;
+
+        document.getElementById("steps").textContent =
+            iterativeTrace(a, b);
+
+    }
+
+    catch (e) {
+
+        error.textContent = e.message;
+
+    }
+
+}
+
+
+
+function measure(fn, a, b, repetitions) {
+
+    // Pemanasan algoritma
+    for (let i = 0; i < 100; i++) {
+        fn(a, b);
+    }
+
+    let start = performance.now();
+
+    for (let i = 0; i < repetitions; i++) {
+        fn(a, b);
+    }
+
+    let end = performance.now();
+
+    return (end - start) / repetitions;
+
+}
+
+
+
+
+let benchmarkData = [];
+
+function runBenchmark() {
+
+    let sizes = [
+        100,
+        1000,
+        5000,
+        10000,
+        50000,
+        100000
+    ];
+
+    let repetitions = 20000;
+
+    benchmarkData = sizes.map(n => {
+
+        let a = n * 997;
+
+        let b = (n - 1) * 991;
+
+        let iterativeTime = measure(
+            gcdIterative,
+            a,
+            b,
+            repetitions
+        );
+
+        let recursiveTime = measure(
+            gcdRecursive,
+            a,
+            b,
+            repetitions
+        );
+
+        return {
+            size: n,
+            iterative: iterativeTime,
+            recursive: recursiveTime
+        };
+
+    });
+
+    document.getElementById("status").textContent =
+        "Benchmark berhasil dijalankan.";
+
+    drawChart();
+
+}
+
+
+
+function drawChart() {
+
+    let canvas = document.getElementById("chart");
+
+    let ctx = canvas.getContext("2d");
+
+    let w = canvas.width;
+    let h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    if (benchmarkData.length === 0) {
+
+        ctx.fillStyle = "#64748b";
+
+        ctx.font = "16px Arial";
+
+        ctx.fillText(
+            "Klik Jalankan Benchmark untuk menampilkan grafik.",
+            25,
+            45
+        );
+
+        return;
+
+    }
+
+    let left = 75;
+    let right = 25;
+    let top = 25;
+    let bottom = 65;
+
+    let plotW = w - left - right;
+    let plotH = h - top - bottom;
+
+    let maxVal = Math.max(
+        ...benchmarkData.flatMap(d => [
+            d.iterative,
+            d.recursive
+        ])
+    ) * 1.2;
+
+    if (maxVal === 0) maxVal = 1;
+
+    // Garis grafik
+    ctx.strokeStyle = "#dbe3ec";
+    ctx.fillStyle = "#475569";
+    ctx.font = "12px Arial";
+
+    for (let i = 0; i <= 5; i++) {
+
+        let y = top + plotH - (i / 5) * plotH;
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(w - right, y);
+        ctx.stroke();
+
+        ctx.fillText(
+            (maxVal * i / 5).toFixed(5),
+            5,
+            y + 4
+        );
+
+    }
+
+    let groupW = plotW / benchmarkData.length;
+
+    let barW = Math.min(28, groupW * 0.24);
+
+    benchmarkData.forEach((d, i) => {
+
+        let center = left + groupW * (i + 0.5);
+
+        let h1 = (d.iterative / maxVal) * plotH;
+
+        let h2 = (d.recursive / maxVal) * plotH;
+
+        // Grafik iteratif
+        ctx.fillStyle = "#2474b5";
+
+        ctx.fillRect(
+            center - barW - 2,
+            top + plotH - h1,
+            barW,
+            h1
+        );
+
+        // Grafik rekursif
+        ctx.fillStyle = "#e19a35";
+
+        ctx.fillRect(
+            center + 2,
+            top + plotH - h2,
+            barW,
+            h2
+        );
+
+        ctx.fillStyle = "#334155";
+
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            d.size.toLocaleString("id-ID"),
+            center,
+            h - 39
+        );
+
+    });
+
+    // Keterangan grafik
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#2474b5";
+    ctx.fillRect(left, h - 19, 12, 12);
+
+    ctx.fillStyle = "#334155";
+    ctx.fillText("Iteratif", left + 18, h - 9);
+
+    ctx.fillStyle = "#e19a35";
+    ctx.fillRect(left + 95, h - 19, 12, 12);
+
+    ctx.fillStyle = "#334155";
+    ctx.fillText("Rekursif", left + 113, h - 9);
+
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "Ukuran Masukan (n)",
+        w / 2,
+        h - 4
+    );
+
+}
+
+
+
+
+function clearChart() {
+
+    benchmarkData = [];
+
+    document.getElementById("status").textContent = "";
+
+    drawChart();
+
+}
+
+
+
+
+calculate();
+
+drawChart();
+
+</script>
+
+</body>
+</html>
